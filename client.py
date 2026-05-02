@@ -367,7 +367,141 @@ Be precise. Reference exact file paths and line numbers. Do NOT hallucinate find
 
 
 # ---------------------------------------------------------------------------
-# Main
+# Agentic Project Scan
+# ---------------------------------------------------------------------------
+
+async def agentic_project_scan(project_root: str, hf_api_key: str):
+    from typing import TypedDict, List
+    from langgraph.graph import StateGraph, START, END
+    from langchain_community.document_loaders import TextLoader
+    from langchain_text_splitters import RecursiveCharacterTextSplitter, Language
+    from langchain_core.messages import HumanMessage
+
+    print("=" * 70)
+    print("  AI CODE REVIEW - MULTI-AGENT LANGGRAPH WORKFLOW")
+    print("=" * 70)
+    print(f"  Project root : {project_root}")
+    print("=" * 70)
+
+    llm = ChatOpenAI(
+        model="Qwen/Qwen2.5-7B-Instruct",
+        temperature=0.1,
+        api_key=hf_api_key,
+        base_url="https://router.huggingface.co/v1",
+    )
+
+    class ReviewState(TypedDict):
+        project_root: str
+        chunks: List[str]
+        bug_report: str
+        performance_report: str
+        security_report: str
+        style_report: str
+        final_report: str
+
+    def load_and_chunk(state: ReviewState):
+        print("  [Agent] Loading and chunking documents via LangChain...")
+        py_files = discover_python_files(state["project_root"])
+        splitter = RecursiveCharacterTextSplitter.from_language(
+            language=Language.PYTHON, chunk_size=3000, chunk_overlap=300
+        )
+        chunks = []
+        for f in py_files:
+            try:
+                loader = TextLoader(f, encoding="utf-8")
+                docs = loader.load()
+                split_docs = splitter.split_documents(docs)
+                for i, d in enumerate(split_docs):
+                    chunks.append(f"File: {f} (Part {i+1})\n{d.page_content}")
+            except Exception:
+                pass
+        
+        # Limit chunks to avoid context window explosion on large repositories
+        if len(chunks) > 10:
+            print(f"  [Agent] Warning: {len(chunks)} chunks found. Limiting to first 10 for demonstration.")
+            chunks = chunks[:10]
+            
+        return {"chunks": chunks}
+
+    async def _analyze_chunks(role_prompt: str, chunks: List[str]) -> str:
+        combined = "\n\n---\n\n".join(chunks)
+        prompt = f"{role_prompt}\n\nAnalyze the following code logic. Use chain-of-thought prompting to reason through the code logic, and output your findings with line-level comments.\n\nCode Context:\n{combined}"
+        res = await llm.ainvoke([HumanMessage(content=prompt)])
+        return res.content
+
+    async def bug_agent(state: ReviewState):
+        print("  [Agent] Running Bug Detection Agent...")
+        report = await _analyze_chunks("You are an expert Bug Detection Agent. Your sole focus is to find logical flaws, syntax errors, edge cases, and runtime bugs.", state["chunks"])
+        return {"bug_report": report}
+
+    async def performance_agent(state: ReviewState):
+        print("  [Agent] Running Performance Optimization Agent...")
+        report = await _analyze_chunks("You are an expert Performance Optimization Agent. Your sole focus is to identify algorithmic inefficiencies, slow loops, memory leaks, and suggest optimizations.", state["chunks"])
+        return {"performance_report": report}
+
+    async def security_agent(state: ReviewState):
+        print("  [Agent] Running Security Audit Agent...")
+        report = await _analyze_chunks("You are an expert Security Audit Agent. Your sole focus is to identify security vulnerabilities like injections, hardcoded secrets, dangerous evaluations, and weak cryptography.", state["chunks"])
+        return {"security_report": report}
+
+    async def style_agent(state: ReviewState):
+        print("  [Agent] Running Code Style Agent...")
+        report = await _analyze_chunks("You are an expert Code Style Agent. Your sole focus is to review PEP-8 compliance, naming conventions, docstrings, and overall code readability.", state["chunks"])
+        return {"style_report": report}
+
+    async def aggregator_agent(state: ReviewState):
+        print("  [Agent] Running Aggregator Agent...")
+        prompt = f"""You are the Lead Code Reviewer. Aggregate the findings from your sub-agents into a final, structured code review report. 
+Include an overall code quality score out of 100, and list all identified bugs, security issues, optimization suggestions, and style comments with line-level details.
+
+Bug Report:
+{state['bug_report']}
+
+Security Report:
+{state['security_report']}
+
+Performance Report:
+{state['performance_report']}
+
+Style Report:
+{state['style_report']}
+"""
+        res = await llm.ainvoke([HumanMessage(content=prompt)])
+        return {"final_report": res.content}
+
+    # Build the sequential LangGraph pipeline
+    workflow = StateGraph(ReviewState)
+    workflow.add_node("load", load_and_chunk)
+    workflow.add_node("bug", bug_agent)
+    workflow.add_node("perf", performance_agent)
+    workflow.add_node("sec", security_agent)
+    workflow.add_node("style", style_agent)
+    workflow.add_node("agg", aggregator_agent)
+
+    workflow.add_edge(START, "load")
+    workflow.add_edge("load", "bug")
+    workflow.add_edge("bug", "perf")
+    workflow.add_edge("perf", "sec")
+    workflow.add_edge("sec", "style")
+    workflow.add_edge("style", "agg")
+    workflow.add_edge("agg", END)
+
+    app = workflow.compile()
+    
+    print("\nStarting LangGraph Multi-Agent Pipeline...\n")
+    
+    inputs = {"project_root": project_root}
+    final_state = await app.ainvoke(inputs)
+
+    print("\n" + "=" * 70)
+    print("  FINAL AGENTIC REVIEW REPORT")
+    print("=" * 70 + "\n")
+    print(final_state["final_report"])
+
+    report_path = os.path.join(project_root, "AGENTIC_CODE_REVIEW_REPORT.md")
+    with open(report_path, "w", encoding="utf-8") as fh:
+        fh.write(final_state["final_report"])
+    print(f"\nAgentic Report saved to: {report_path}")
 # ---------------------------------------------------------------------------
 
 async def main():
@@ -387,6 +521,11 @@ async def main():
             print(f"Error: '{target}' is not a directory.")
             return
         await full_project_scan(target, hf_api_key)
+    elif mode == "agentic":
+        if not os.path.isdir(target):
+            print(f"Error: '{target}' is not a directory.")
+            return
+        await agentic_project_scan(target, hf_api_key)
     else:
         if not os.path.isfile(target):
             print(f"Error: '{target}' is not a file.")

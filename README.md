@@ -64,6 +64,14 @@ python client.py --scan D:\path\to\your\project
 python client.py D:\path\to\your\project
 ```
 
+### Agentic Project Scan (Deep Dive)
+
+Gives control over to an AI agent to freely explore the repository, identify hubs, test for specific bugs, and generate an independent report saved as `AGENTIC_CODE_REVIEW_REPORT.md`.
+
+```bash
+python client.py --agentic D:\path\to\your\project
+```
+
 ### Single File Review
 
 Interactive agent-driven review of one file.
