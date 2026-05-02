@@ -1,6 +1,16 @@
+"""AI Code Review Assistant - Client
+
+Supports two modes:
+  Single file:   python client.py path/to/file.py
+  Full scan:     python client.py --scan path/to/project/
+"""
+
 import asyncio
+import json
 import os
 import sys
+import time
+from pathlib import Path
 
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_mcp_adapters.tools import load_mcp_tools
@@ -8,103 +18,325 @@ from langchain_openai import ChatOpenAI
 from langgraph.prebuilt import create_react_agent
 from langchain_core.messages import HumanMessage
 
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+
 
 def load_env_value(key: str, env_file: str = ".env") -> str | None:
     """Load a single env var from .env file."""
-    if not os.path.exists(env_file):
+    env_path = SCRIPT_DIR / env_file
+    if not env_path.exists():
         return None
-
-    with open(env_file, "r", encoding="utf-8") as file:
-        for raw_line in file:
+    with open(env_path, "r", encoding="utf-8") as fh:
+        for raw_line in fh:
             line = raw_line.strip()
             if not line or line.startswith("#") or "=" not in line:
                 continue
-
             name, value = line.split("=", 1)
             if name.strip() != key:
                 continue
-
-            cleaned_value = value.strip().strip('"').strip("'")
-            if cleaned_value:
-                os.environ[key] = cleaned_value
-                return cleaned_value
-
+            cleaned = value.strip().strip('"').strip("'")
+            if cleaned:
+                os.environ[key] = cleaned
+                return cleaned
     return None
 
 
-async def main():
-    # Load API key before starting the server to avoid spawning subprocess when missing
-    hf_api_key = (
-        load_env_value("HF_API_KEY")
-        or load_env_value("HUGGINGFACE_API_KEY")
-        or load_env_value("HUGGINGFACEHUB_API_TOKEN")
-    )
+def discover_python_files(root: str) -> list[str]:
+    """Recursively find all .py files, skipping hidden dirs and __pycache__."""
+    py_files: list[str] = []
+    skip = {".git", ".venv", "venv", "node_modules", "__pycache__", ".code-review-graph"}
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in skip]
+        for fname in sorted(filenames):
+            if fname.endswith(".py"):
+                py_files.append(os.path.join(dirpath, fname))
+    return py_files
 
-    if not hf_api_key:
-        print("Missing Hugging Face API key in .env — aborting client run.")
-        return
 
-    # Get the file to review from terminal arguments or user input
-    if len(sys.argv) > 1:
-        target_path = sys.argv[1]
-    else:
-        target_path = input("Enter the file or directory path you want to review: ").strip()
-
-    if not os.path.exists(target_path):
-        print(f"Error: Path '{target_path}' not found.")
-        return
-
-    # Determine project root and file to review
-    if os.path.isdir(target_path):
-        project_root = os.path.abspath(target_path)
-        print(f"Directory detected: {project_root}")
-        py_files = [f for f in os.listdir(project_root) if f.endswith(".py")]
-        if not py_files:
-            print("No Python files found in this directory.")
-            return
-        print("Python files found:")
-        for idx, f in enumerate(py_files):
-            print(f"{idx + 1}. {f}")
-        choice = input("Select a file number to review (or enter filename): ").strip()
-        if choice.isdigit() and 1 <= int(choice) <= len(py_files):
-            file_to_review = os.path.join(project_root, py_files[int(choice) - 1])
-        else:
-            file_to_review = os.path.join(project_root, choice)
-    else:
-        file_to_review = os.path.abspath(target_path)
-        project_root = os.path.dirname(file_to_review)
-
-    if not os.path.exists(file_to_review):
-        print(f"Error: File '{file_to_review}' not found.")
-        return
-
-    # MCP Server Config (Dynamic)
-    main_py_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "main.py"))
-    server_config = {
+def build_server_config(project_root: str) -> dict:
+    """Build MCP server configuration dynamically based on target project."""
+    main_py = str(SCRIPT_DIR / "main.py")
+    return {
         "demo_server": {
             "transport": "stdio",
             "command": sys.executable,
-            "args": [main_py_path],
+            "args": [main_py],
         },
         "code_review_graph": {
             "transport": "stdio",
             "command": sys.executable,
             "args": ["-m", "code_review_graph", "serve"],
             "cwd": project_root,
-        }
+        },
     }
 
-    with open(file_to_review, "r") as f:
-        code_content = f.read()
 
-    client = MultiServerMCPClient(server_config)
+def parse_args():
+    """Minimal arg parser.  Returns (mode, target_path)."""
+    args = sys.argv[1:]
+    if not args:
+        path = input("Enter the file or directory path to review: ").strip()
+        if os.path.isdir(path):
+            return "scan", os.path.abspath(path)
+        return "single", os.path.abspath(path)
+    if args[0] == "--scan":
+        if len(args) < 2:
+            print("Usage: python client.py --scan <directory>")
+            sys.exit(1)
+        return "scan", os.path.abspath(args[1])
+    if args[0] == "--agentic":
+        if len(args) < 2:
+            print("Usage: python client.py --agentic <directory>")
+            sys.exit(1)
+        return "agentic", os.path.abspath(args[1])
+    target = os.path.abspath(args[0])
+    if os.path.isdir(target):
+        return "scan", target
+    return "single", target
+
+
+# ---------------------------------------------------------------------------
+# Single-File Review
+# ---------------------------------------------------------------------------
+
+async def single_file_review(file_path: str, hf_api_key: str):
+    """Review a single file using the agent (existing behaviour)."""
+    project_root = os.path.dirname(file_path)
+    config = build_server_config(project_root)
+    with open(file_path, "r", encoding="utf-8", errors="replace") as fh:
+        code = fh.read()
+
+    client = MultiServerMCPClient(config)
+    async with client.session("demo_server") as demo_session, \
+               client.session("code_review_graph") as graph_session:
+        tools = await load_mcp_tools(demo_session) + await load_mcp_tools(graph_session)
+        print(f"Loaded {len(tools)} tools")
+
+        llm = ChatOpenAI(
+            model="Qwen/Qwen2.5-7B-Instruct",
+            temperature=0,
+            api_key=hf_api_key,
+            base_url="https://router.huggingface.co/v1",
+        )
+        agent = create_react_agent(llm, tools)
+        prompt = f"""You are an expert code reviewer.
+
+Currently reviewing: `{file_path}`
+
+1. Use the `pythonreview` tool to analyze the provided code.
+2. Use the `code-review-graph` tools to understand relationships with other files.
+3. Check for logical bugs, security risks, or performance bottlenecks.
+4. Provide a structured report with scores and corrected code.
+
+Code from `{file_path}`:
+{code}
+"""
+        print("\nRunning AI Code Review ...\n")
+        result = await agent.ainvoke({"messages": [HumanMessage(content=prompt)]})
+        print("=" * 70)
+        print("FINAL REVIEW REPORT")
+        print("=" * 70)
+        print(result["messages"][-1].content)
+
+
+# ---------------------------------------------------------------------------
+# Full Project Scan
+# ---------------------------------------------------------------------------
+
+async def full_project_scan(project_root: str, hf_api_key: str):
+    """
+    Full-project review pipeline:
+      Phase 1 - Build code-review-graph
+      Phase 2 - Deterministic review of every .py file via `pythonreview`
+      Phase 3 - Fetch graph architecture overview & hub/bridge nodes
+      Phase 4 - LLM synthesis: single call to produce a unified project report
+    """
+    py_files = discover_python_files(project_root)
+    if not py_files:
+        print(f"No Python files found in {project_root}")
+        return
+
+    print("=" * 70)
+    print("  AI CODE REVIEW - FULL PROJECT SCAN")
+    print("=" * 70)
+    print(f"  Project root : {project_root}")
+    print(f"  Python files : {len(py_files)}")
+    print("=" * 70)
+
+    config = build_server_config(project_root)
+    client = MultiServerMCPClient(config)
 
     async with client.session("demo_server") as demo_session, \
                client.session("code_review_graph") as graph_session:
         demo_tools = await load_mcp_tools(demo_session)
         graph_tools = await load_mcp_tools(graph_session)
-        tools = demo_tools + graph_tools
-        print(f"Loaded tools: {[tool.name for tool in tools]}")
+        all_tools = demo_tools + graph_tools
+        print(f"Loaded {len(all_tools)} tools")
+
+        # --- helpers to call MCP tools directly ---
+        tool_map = {t.name: t for t in all_tools}
+
+        async def call_tool(name: str, args: dict | None = None):
+            tool = tool_map.get(name)
+            if not tool:
+                return f"[tool '{name}' not available]"
+            try:
+                return await tool.ainvoke(args or {})
+            except Exception as exc:
+                return f"[error calling {name}: {exc}]"
+
+        # ----------------------------------------------------------------
+        # Phase 1 : Build / update the knowledge graph (subprocess)
+        # ----------------------------------------------------------------
+        print("\n[Phase 1/4] Building code-review-graph ...")
+        t0 = time.time()
+        import subprocess
+        build_proc = subprocess.run(
+            [sys.executable, "-m", "code_review_graph", "build"],
+            cwd=project_root,
+            capture_output=True, text=True, timeout=120,
+        )
+        if build_proc.returncode != 0:
+            print(f"  Warning: graph build returned code {build_proc.returncode}")
+            if build_proc.stderr:
+                print(f"  {build_proc.stderr[:300]}")
+        else:
+            # Extract summary line from output
+            for line in build_proc.stdout.strip().splitlines():
+                if "build:" in line.lower() or "nodes" in line.lower():
+                    print(f"  {line.strip()}")
+        print(f"  Graph built in {time.time() - t0:.1f}s")
+
+        # ----------------------------------------------------------------
+        # Phase 2 : Deterministic review of every file
+        # ----------------------------------------------------------------
+        print(f"\n[Phase 2/4] Reviewing {len(py_files)} files ...")
+        all_findings: list[dict] = []
+        file_summaries: list[dict] = []
+
+        for i, fpath in enumerate(py_files, 1):
+            rel = os.path.relpath(fpath, project_root)
+            try:
+                with open(fpath, "r", encoding="utf-8", errors="replace") as fh:
+                    code = fh.read()
+            except Exception:
+                print(f"  [{i}/{len(py_files)}] SKIP  {rel} (unreadable)")
+                continue
+
+            if not code.strip():
+                print(f"  [{i}/{len(py_files)}] SKIP  {rel} (empty)")
+                continue
+
+            raw = await call_tool("pythonreview", {"code": code, "file_path": rel})
+            if isinstance(raw, list) and len(raw) > 0 and isinstance(raw[0], dict):
+                raw = raw[0].get("text", str(raw))
+            try:
+                payload = json.loads(raw) if isinstance(raw, str) else raw
+                if not isinstance(payload, dict):
+                    payload = {}
+            except (json.JSONDecodeError, TypeError):
+                payload = {}
+
+            findings = payload.get("findings", [])
+            summary = payload.get("summary", {})
+            scores = payload.get("scores", {})
+
+            all_findings.extend(findings)
+            file_summaries.append({
+                "file": rel,
+                "lines": summary.get("lines_analyzed", 0),
+                "total": summary.get("total_findings", 0),
+                "critical": summary.get("critical_findings", 0),
+                "high": summary.get("high_findings", 0),
+                "score": scores.get("overall", "N/A"),
+            })
+
+            status = "OK" if summary.get("critical_findings", 0) == 0 else "!!"
+            print(
+                f"  [{i}/{len(py_files)}] {status}  {rel:40s}  "
+                f"score={scores.get('overall', '?'):>3}  "
+                f"findings={summary.get('total_findings', 0)}"
+            )
+
+        # ----------------------------------------------------------------
+        # Phase 3 : Graph context (architecture, hubs, bridges)
+        # ----------------------------------------------------------------
+        print("\n[Phase 3/4] Gathering graph context ...")
+        arch_overview = await call_tool("get_architecture_overview_tool", {"repo_root": project_root})
+        hub_nodes = await call_tool("get_hub_nodes_tool", {"repo_root": project_root})
+        bridge_nodes = await call_tool("get_bridge_nodes_tool", {"repo_root": project_root})
+        graph_stats = await call_tool("list_graph_stats_tool", {"repo_root": project_root})
+
+        # ----------------------------------------------------------------
+        # Phase 4 : LLM synthesis
+        # ----------------------------------------------------------------
+        print("\n[Phase 4/4] Generating unified project report ...")
+
+        # Aggregate scores
+        total_lines = sum(fs["lines"] for fs in file_summaries)
+        total_findings = len(all_findings)
+        critical_count = sum(1 for f in all_findings if f.get("severity") == "critical")
+        high_count = sum(1 for f in all_findings if f.get("severity") == "high")
+
+        # Group findings by severity for the prompt
+        severity_groups: dict[str, list] = {}
+        for f in all_findings:
+            sev = f.get("severity", "unknown")
+            severity_groups.setdefault(sev, []).append(f)
+
+        # Build a concise summary for the LLM (to stay within token limits)
+        critical_high = [f for f in all_findings if f.get("severity") in ("critical", "high")]
+        findings_for_prompt = json.dumps(critical_high[:40], indent=2)  # cap at 40
+
+        file_table = "\n".join(
+            f"  {fs['file']:40s} score={fs['score']:>3}  "
+            f"findings={fs['total']}  critical={fs['critical']}  high={fs['high']}"
+            for fs in file_summaries
+        )
+
+        synthesis_prompt = f"""You are a senior staff engineer performing a comprehensive code review.
+
+## PROJECT OVERVIEW
+- Root: {project_root}
+- Files analyzed: {len(py_files)}
+- Total lines: {total_lines}
+- Total findings: {total_findings} (critical={critical_count}, high={high_count})
+
+## FILE-BY-FILE SCORES
+{file_table}
+
+## GRAPH ARCHITECTURE OVERVIEW
+{arch_overview}
+
+## HUB NODES (most connected)
+{hub_nodes}
+
+## BRIDGE NODES (connect separate modules)
+{bridge_nodes}
+
+## GRAPH STATS
+{graph_stats}
+
+## CRITICAL & HIGH FINDINGS (JSON)
+{findings_for_prompt}
+
+---
+
+Using ALL of the above data, produce a **comprehensive project review report** with:
+
+1. **Executive Summary** - overall health, quality score, key themes.
+2. **Critical Security Vulnerabilities** - file, line, explanation, fix.
+3. **Performance & Algorithmic Concerns** - Big-O issues, memory leaks.
+4. **Architectural Observations** - based on the graph (hubs, bridges, coupling).
+5. **Top Recommendations** - prioritised action items for the team.
+6. **File-Level Scorecard** - table of all files with their scores.
+
+Be precise. Reference exact file paths and line numbers. Do NOT hallucinate findings.
+"""
 
         llm = ChatOpenAI(
             model="Qwen/Qwen2.5-7B-Instruct",
@@ -113,30 +345,53 @@ async def main():
             base_url="https://router.huggingface.co/v1",
         )
 
-        agent = create_react_agent(llm, tools)
+        # Direct LLM call (no agent needed - all data is already gathered)
+        result = await llm.ainvoke([HumanMessage(content=synthesis_prompt)])
 
-        prompt = f"""
-You are an expert code reviewer.
+        print("\n" + "=" * 70)
+        print("  FULL PROJECT REVIEW REPORT")
+        print("=" * 70 + "\n")
+        print(result.content)
 
-Currently reviewing: `{file_to_review}`
+        # Save report to file
+        report_path = os.path.join(project_root, "CODE_REVIEW_REPORT.md")
+        with open(report_path, "w", encoding="utf-8") as fh:
+            fh.write("# AI Code Review Report\n\n")
+            fh.write(f"**Project:** `{project_root}`\n")
+            fh.write(f"**Files:** {len(py_files)} | **Lines:** {total_lines}\n")
+            fh.write(f"**Findings:** {total_findings} ")
+            fh.write(f"(Critical: {critical_count}, High: {high_count})\n\n")
+            fh.write("---\n\n")
+            fh.write(result.content)
+        print(f"\nReport saved to: {report_path}")
 
-1. Use the `pythonreview` tool to analyze the provided code.
-2. Use the `code-review-graph` tools to understand relationships with other files in the project.
-3. Check for any logical bugs, security risks, or performance bottlenecks.
-4. Provide a structured report with scores and a corrected version of the code.
 
-Code from `{file_to_review}`:
-{code_content}
-"""
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
 
-        print("\nRunning AI Code Review...\n")
+async def main():
+    hf_api_key = (
+        load_env_value("HF_API_KEY")
+        or load_env_value("HUGGINGFACE_API_KEY")
+        or load_env_value("HUGGINGFACEHUB_API_TOKEN")
+    )
+    if not hf_api_key:
+        print("Missing Hugging Face API key in .env -- aborting.")
+        return
 
-        result = await agent.ainvoke({
-            "messages": [HumanMessage(content=prompt)]
-        })
+    mode, target = parse_args()
 
-        print("FINAL REVIEW REPORT\n")
-        print(result["messages"][-1].content)
+    if mode == "scan":
+        if not os.path.isdir(target):
+            print(f"Error: '{target}' is not a directory.")
+            return
+        await full_project_scan(target, hf_api_key)
+    else:
+        if not os.path.isfile(target):
+            print(f"Error: '{target}' is not a file.")
+            return
+        await single_file_review(target, hf_api_key)
 
 
 if __name__ == "__main__":

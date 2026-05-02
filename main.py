@@ -1,7 +1,12 @@
 from mcp.server.fastmcp import FastMCP
 from pylint.lint import Run
 from io import StringIO
-from clang import cindex
+try:
+    from clang import cindex
+    HAS_CLANG = True
+except ImportError:
+    cindex = None
+    HAS_CLANG = False
 
 import sys
 import os
@@ -101,7 +106,8 @@ def configure_libclang() -> None:
         cindex.Config.set_library_file(configured_path)
 
 
-configure_libclang()
+if HAS_CLANG:
+    configure_libclang()
 
 
 @mcp.tool()
