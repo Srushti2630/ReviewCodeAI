@@ -8,6 +8,8 @@ import os
 import tempfile
 import textwrap
 
+from review_core import analyze_python_code_json
+
 mcp = FastMCP("Demo")
 
 
@@ -50,6 +52,12 @@ def pylintcheck(code: str) -> str:
     return pylint_output.getvalue()
 
 
+@mcp.tool()
+def pythonreview(code: str, file_path: str = "submitted.py") -> str:
+    """Return structured Python review JSON with findings, scores, and report."""
+    return analyze_python_code_json(code, file_path)
+
+
 # ---------------------------
 # CPP ERROR SIMPLIFIER
 # ---------------------------
@@ -82,7 +90,18 @@ def simplify_cpp_errors(error_output: str) -> str:
 # ---------------------------
 # CPP LINTER
 # ---------------------------
-cindex.Config.set_library_file(r"D:\llvm\bin\libclang.dll")
+def configure_libclang() -> None:
+    """Configure libclang from env or a common local Windows install path."""
+    configured_path = (
+        os.getenv("LIBCLANG_PATH")
+        or os.getenv("LLVM_LIBCLANG_PATH")
+        or r"D:\llvm\bin\libclang.dll"
+    )
+    if os.path.exists(configured_path):
+        cindex.Config.set_library_file(configured_path)
+
+
+configure_libclang()
 
 
 @mcp.tool()
@@ -100,7 +119,7 @@ def cpplinter(code: str) -> str:
         diagnostics = tu.diagnostics
 
         if not diagnostics:
-            return "No issues found ✅"
+            return "No issues found."
 
         results = [
             f"{d.severity} | Line {d.location.line}: {d.spelling}"
