@@ -11,6 +11,7 @@ import os
 import sys
 import time
 from pathlib import Path
+from logging_config import setup_logging, get_logger
 
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_mcp_adapters.tools import load_mcp_tools
@@ -22,7 +23,12 @@ from langchain_core.messages import HumanMessage
 # Helpers
 # ---------------------------------------------------------------------------
 
+from blast_radius import GraphAdapter, compute_blast_radius, adjust_severity, compute_impact_score
+
 SCRIPT_DIR = Path(__file__).resolve().parent
+
+setup_logging()
+logger = get_logger(__name__)
 
 
 def load_env_value(key: str, env_file: str = ".env") -> str | None:
@@ -114,7 +120,7 @@ async def single_file_review(file_path: str, hf_api_key: str):
     async with client.session("demo_server") as demo_session, \
                client.session("code_review_graph") as graph_session:
         tools = await load_mcp_tools(demo_session) + await load_mcp_tools(graph_session)
-        print(f"Loaded {len(tools)} tools")
+        logger.info("Loaded %d tools", len(tools))
 
         llm = ChatOpenAI(
             model="Qwen/Qwen2.5-7B-Instruct",
@@ -125,16 +131,17 @@ async def single_file_review(file_path: str, hf_api_key: str):
         agent = create_react_agent(llm, tools)
         prompt = f"""You are an expert code reviewer.
 
-Currently reviewing: `{file_path}`
+    Currently reviewing: `{file_path}`
 
-1. Use the `pythonreview` tool to analyze the provided code.
-2. Use the `code-review-graph` tools to understand relationships with other files.
-3. Check for logical bugs, security risks, or performance bottlenecks.
-4. Provide a structured report with scores and corrected code.
+    1. Use the `pythonreview` tool to analyze the provided code.
+       - Pass `project_root` as `{project_root}` when calling `pythonreview`.
+    2. Use the `code-review-graph` tools to understand relationships with other files.
+    3. Check for logical bugs, security risks, or performance bottlenecks.
+    4. Provide a structured report with scores and corrected code.
 
-Code from `{file_path}`:
-{code}
-"""
+    Code from `{file_path}`:
+    {code}
+    """
         print("\nRunning AI Code Review ...\n")
         result = await agent.ainvoke({"messages": [HumanMessage(content=prompt)]})
         print("=" * 70)
@@ -160,12 +167,9 @@ async def full_project_scan(project_root: str, hf_api_key: str):
         print(f"No Python files found in {project_root}")
         return
 
-    print("=" * 70)
-    print("  AI CODE REVIEW - FULL PROJECT SCAN")
-    print("=" * 70)
-    print(f"  Project root : {project_root}")
-    print(f"  Python files : {len(py_files)}")
-    print("=" * 70)
+    logger.info("AI CODE REVIEW - FULL PROJECT SCAN")
+    logger.info("Project root: %s", project_root)
+    logger.info("Python files found: %d", len(py_files))
 
     config = build_server_config(project_root)
     client = MultiServerMCPClient(config)
@@ -175,7 +179,7 @@ async def full_project_scan(project_root: str, hf_api_key: str):
         demo_tools = await load_mcp_tools(demo_session)
         graph_tools = await load_mcp_tools(graph_session)
         all_tools = demo_tools + graph_tools
-        print(f"Loaded {len(all_tools)} tools")
+        logger.info("Loaded %d tools", len(all_tools))
 
         # --- helpers to call MCP tools directly ---
         tool_map = {t.name: t for t in all_tools}
@@ -192,7 +196,7 @@ async def full_project_scan(project_root: str, hf_api_key: str):
         # ----------------------------------------------------------------
         # Phase 1 : Build / update the knowledge graph (subprocess)
         # ----------------------------------------------------------------
-        print("\n[Phase 1/4] Building code-review-graph ...")
+        logger.info("[Phase 1/4] Building code-review-graph ...")
         t0 = time.time()
         import subprocess
         build_proc = subprocess.run(
@@ -201,20 +205,20 @@ async def full_project_scan(project_root: str, hf_api_key: str):
             capture_output=True, text=True, timeout=120,
         )
         if build_proc.returncode != 0:
-            print(f"  Warning: graph build returned code {build_proc.returncode}")
+            logger.warning("Graph build returned code %s", build_proc.returncode)
             if build_proc.stderr:
-                print(f"  {build_proc.stderr[:300]}")
+                logger.debug("Graph build stderr: %s", build_proc.stderr[:300])
         else:
             # Extract summary line from output
             for line in build_proc.stdout.strip().splitlines():
                 if "build:" in line.lower() or "nodes" in line.lower():
                     print(f"  {line.strip()}")
-        print(f"  Graph built in {time.time() - t0:.1f}s")
+        logger.info("Graph built in %.1fs", time.time() - t0)
 
         # ----------------------------------------------------------------
         # Phase 2 : Deterministic review of every file
         # ----------------------------------------------------------------
-        print(f"\n[Phase 2/4] Reviewing {len(py_files)} files ...")
+        logger.info("[Phase 2/4] Reviewing %d files ...", len(py_files))
         all_findings: list[dict] = []
         file_summaries: list[dict] = []
 
@@ -231,7 +235,14 @@ async def full_project_scan(project_root: str, hf_api_key: str):
                 print(f"  [{i}/{len(py_files)}] SKIP  {rel} (empty)")
                 continue
 
-            raw = await call_tool("pythonreview", {"code": code, "file_path": rel})
+            raw = await call_tool(
+                "pythonreview",
+                {
+                    "code": code,
+                    "file_path": rel,
+                    "project_root": project_root,
+                },
+            )
             if isinstance(raw, list) and len(raw) > 0 and isinstance(raw[0], dict):
                 raw = raw[0].get("text", str(raw))
             try:
@@ -271,6 +282,31 @@ async def full_project_scan(project_root: str, hf_api_key: str):
         bridge_nodes = await call_tool("get_bridge_nodes_tool", {"repo_root": project_root})
         graph_stats = await call_tool("list_graph_stats_tool", {"repo_root": project_root})
 
+        # --- BLAST RADIUS ANALYSIS ---
+        db_path = os.path.join(project_root, ".code-review-graph", "graph.db")
+        if os.path.exists(db_path):
+            graph_adapter = GraphAdapter(db_path)
+            for f in all_findings:
+                file_rel = f.get("file")
+                if not file_rel:
+                    continue
+                file_abs = os.path.join(project_root, file_rel)
+                blast = compute_blast_radius(graph_adapter, file_abs)
+                f["blast_radius"] = blast
+                
+                if "tags" not in f:
+                    f["tags"] = []
+                # Ensure the finding includes graph intelligence tags
+                if isinstance(hub_nodes, str) and file_rel in hub_nodes:
+                    f["tags"].append("hub-risk")
+                if isinstance(bridge_nodes, str) and file_rel in bridge_nodes:
+                    f["tags"].append("cross-module-risk")
+                
+                f["adjusted_severity"] = adjust_severity(f.get("severity", "low"), blast["total_impacted_files"])
+                f["impact_score"] = compute_impact_score(f["adjusted_severity"], blast["total_impacted_files"])
+                
+            all_findings = sorted(all_findings, key=lambda x: x.get("impact_score", 0), reverse=True)
+
         # ----------------------------------------------------------------
         # Phase 4 : LLM synthesis
         # ----------------------------------------------------------------
@@ -279,17 +315,17 @@ async def full_project_scan(project_root: str, hf_api_key: str):
         # Aggregate scores
         total_lines = sum(fs["lines"] for fs in file_summaries)
         total_findings = len(all_findings)
-        critical_count = sum(1 for f in all_findings if f.get("severity") == "critical")
-        high_count = sum(1 for f in all_findings if f.get("severity") == "high")
+        critical_count = sum(1 for f in all_findings if f.get("adjusted_severity", f.get("severity")) == "critical")
+        high_count = sum(1 for f in all_findings if f.get("adjusted_severity", f.get("severity")) == "high")
 
         # Group findings by severity for the prompt
         severity_groups: dict[str, list] = {}
         for f in all_findings:
-            sev = f.get("severity", "unknown")
+            sev = f.get("adjusted_severity", f.get("severity", "unknown"))
             severity_groups.setdefault(sev, []).append(f)
 
         # Build a concise summary for the LLM (to stay within token limits)
-        critical_high = [f for f in all_findings if f.get("severity") in ("critical", "high")]
+        critical_high = [f for f in all_findings if f.get("adjusted_severity", f.get("severity")) in ("critical", "high")]
         findings_for_prompt = json.dumps(critical_high[:40], indent=2)  # cap at 40
 
         file_table = "\n".join(
@@ -320,6 +356,15 @@ async def full_project_scan(project_root: str, hf_api_key: str):
 
 ## GRAPH STATS
 {graph_stats}
+
+## BLAST RADIUS ANALYSIS
+
+For each critical/high finding:
+- Number of impacted files
+- Top impacted files
+- Whether it is a hub node
+- Whether it is a bridge node
+- System-level risk explanation
 
 ## CRITICAL & HIGH FINDINGS (JSON)
 {findings_for_prompt}
@@ -376,6 +421,7 @@ async def agentic_project_scan(project_root: str, hf_api_key: str):
     from langchain_community.document_loaders import TextLoader
     from langchain_text_splitters import RecursiveCharacterTextSplitter, Language
     from langchain_core.messages import HumanMessage
+    from blast_radius import get_system_impact_context
 
     print("=" * 70)
     print("  AI CODE REVIEW - MULTI-AGENT LANGGRAPH WORKFLOW")
@@ -393,6 +439,8 @@ async def agentic_project_scan(project_root: str, hf_api_key: str):
     class ReviewState(TypedDict):
         project_root: str
         chunks: List[str]
+        linter_outputs: str
+        impact_context: str
         bug_report: str
         performance_report: str
         security_report: str
@@ -423,36 +471,51 @@ async def agentic_project_scan(project_root: str, hf_api_key: str):
             
         return {"chunks": chunks}
 
-    async def _analyze_chunks(role_prompt: str, chunks: List[str]) -> str:
+    async def _analyze_chunks(role_prompt: str, chunks: List[str], linter_data: str, impact_data: str) -> str:
         combined = "\n\n---\n\n".join(chunks)
-        prompt = f"{role_prompt}\n\nAnalyze the following code logic. Use chain-of-thought prompting to reason through the code logic, and output your findings with line-level comments.\n\nCode Context:\n{combined}"
+        prompt = f"""{role_prompt}
+
+Analyze the following code logic. Use chain-of-thought prompting to reason through the code logic, and output your findings with line-level comments. 
+For ANY issue you find, you MUST provide explicit fix suggestions using code snippets and diffs.
+You must output a **Confidence Score (0-100%)** for every issue.
+
+--- SYSTEM IMPACT CONTEXT ---
+{impact_data}
+
+--- STATIC LINTER OUTPUTS ---
+{linter_data}
+
+--- CODE CONTEXT ---
+{combined}
+"""
         res = await llm.ainvoke([HumanMessage(content=prompt)])
         return res.content
 
     async def bug_agent(state: ReviewState):
         print("  [Agent] Running Bug Detection Agent...")
-        report = await _analyze_chunks("You are an expert Bug Detection Agent. Your sole focus is to find logical flaws, syntax errors, edge cases, and runtime bugs.", state["chunks"])
+        report = await _analyze_chunks("You are an expert Bug Detection Agent. Your sole focus is to find logical flaws, syntax errors, edge cases, and runtime bugs.", state["chunks"], state["linter_outputs"], state["impact_context"])
         return {"bug_report": report}
 
     async def performance_agent(state: ReviewState):
         print("  [Agent] Running Performance Optimization Agent...")
-        report = await _analyze_chunks("You are an expert Performance Optimization Agent. Your sole focus is to identify algorithmic inefficiencies, slow loops, memory leaks, and suggest optimizations.", state["chunks"])
+        report = await _analyze_chunks("You are an expert Performance Optimization Agent. Your sole focus is to identify algorithmic inefficiencies, slow loops, memory leaks, and suggest optimizations.", state["chunks"], state["linter_outputs"], state["impact_context"])
         return {"performance_report": report}
 
     async def security_agent(state: ReviewState):
         print("  [Agent] Running Security Audit Agent...")
-        report = await _analyze_chunks("You are an expert Security Audit Agent. Your sole focus is to identify security vulnerabilities like injections, hardcoded secrets, dangerous evaluations, and weak cryptography.", state["chunks"])
+        report = await _analyze_chunks("You are an expert Security Audit Agent. Your sole focus is to identify security vulnerabilities like injections, hardcoded secrets, dangerous evaluations, and weak cryptography.", state["chunks"], state["linter_outputs"], state["impact_context"])
         return {"security_report": report}
 
     async def style_agent(state: ReviewState):
         print("  [Agent] Running Code Style Agent...")
-        report = await _analyze_chunks("You are an expert Code Style Agent. Your sole focus is to review PEP-8 compliance, naming conventions, docstrings, and overall code readability.", state["chunks"])
+        report = await _analyze_chunks("You are an expert Code Style Agent. Your sole focus is to review PEP-8 compliance, naming conventions, docstrings, and overall code readability.", state["chunks"], state["linter_outputs"], state["impact_context"])
         return {"style_report": report}
 
     async def aggregator_agent(state: ReviewState):
         print("  [Agent] Running Aggregator Agent...")
         prompt = f"""You are the Lead Code Reviewer. Aggregate the findings from your sub-agents into a final, structured code review report. 
 Include an overall code quality score out of 100, and list all identified bugs, security issues, optimization suggestions, and style comments with line-level details.
+CRITICAL: You MUST include explicit fix suggestions with Python code snippets for every finding you include in the report.
 
 Bug Report:
 {state['bug_report']}
@@ -468,6 +531,16 @@ Style Report:
 """
         res = await llm.ainvoke([HumanMessage(content=prompt)])
         return {"final_report": res.content}
+
+    # --- EXECUTION FLOW ---
+    from core_scanner import run_linters_on_project
+
+    print("  [Phase 1] Static Analysis...")
+    linter_data = run_linters_on_project(project_root)
+
+    print("  [Phase 2] Blast Radius Calculation...")
+    py_files = discover_python_files(project_root)
+    impact_data = get_system_impact_context(project_root, py_files)
 
     # Build the sequential LangGraph pipeline
     workflow = StateGraph(ReviewState)
@@ -490,7 +563,11 @@ Style Report:
     
     print("\nStarting LangGraph Multi-Agent Pipeline...\n")
     
-    inputs = {"project_root": project_root}
+    inputs = {
+        "project_root": project_root,
+        "linter_outputs": linter_data,
+        "impact_context": impact_data
+    }
     final_state = await app.ainvoke(inputs)
 
     print("\n" + "=" * 70)
@@ -500,8 +577,12 @@ Style Report:
 
     report_path = os.path.join(project_root, "AGENTIC_CODE_REVIEW_REPORT.md")
     with open(report_path, "w", encoding="utf-8") as fh:
+        fh.write("# AI Agentic Code Review Report\n\n")
+        fh.write(f"**Project:** `{project_root}`\n")
+        fh.write("---\n\n")
         fh.write(final_state["final_report"])
     print(f"\nAgentic Report saved to: {report_path}")
+
 # ---------------------------------------------------------------------------
 
 async def main():

@@ -14,6 +14,10 @@ import tempfile
 import textwrap
 
 from review_core import analyze_python_code_json
+from logging_config import setup_logging, get_logger
+
+setup_logging()
+logger = get_logger(__name__)
 
 mcp = FastMCP("Demo")
 
@@ -58,9 +62,13 @@ def pylintcheck(code: str) -> str:
 
 
 @mcp.tool()
-def pythonreview(code: str, file_path: str = "submitted.py") -> str:
+def pythonreview(
+    code: str,
+    file_path: str = "submitted.py",
+    project_root: str | None = None,
+) -> str:
     """Return structured Python review JSON with findings, scores, and report."""
-    return analyze_python_code_json(code, file_path)
+    return analyze_python_code_json(code, file_path, project_root)
 
 
 # ---------------------------
@@ -146,4 +154,5 @@ def cpplinter(code: str) -> str:
 # RUN SERVER
 # ---------------------------
 if __name__ == "__main__":
+    logger.info("Starting MCP server (Demo)")
     mcp.run()

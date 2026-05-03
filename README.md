@@ -1,117 +1,86 @@
-# AI Code Review Assistant
+# NeuroGraph AI | Advanced Code Review Assistant
 
-An intelligent, multi-agent code review system that integrates **Generative AI**, **LangGraph**, **Model Context Protocol (MCP)**, and **code-review-graph** to deliver deterministic, line-level code reviews with deep architectural awareness.
+NeuroGraph AI is a next-generation code review ecosystem that combines **Multi-Agent LangGraph Workflows**, **Static Analysis Linters**, and **Graph-Based Architectural Topology**. It delivers deep-dive, deterministic reviews with streaming real-time feedback and a premium dashboard.
 
-## Features
+## 🚀 Key Features
 
-- **Full Project Scan**: Analyzes every Python file in a project, builds a structural knowledge graph, and produces a unified review report with scores and prioritized findings.
-- **Single File Review**: Interactive agent-driven review of an individual file with cross-file context.
-- **Deterministic Scoring**: Computes Code Quality Scores mathematically based on severity-weighted findings (not LLM guessing).
-- **code-review-graph Integration**: Uses Tree-sitter AST parsing to build a persistent knowledge graph, enabling blast-radius analysis, hub/bridge node detection, and architectural overview.
-- **MCP Server Architecture**: Decouples diagnostic tools (Pylint, Clang, AST analysis) through FastMCP for native-speed execution.
+- **🧠 Multi-Agent Deep Scan**: A LangGraph-powered pipeline featuring specialized agents for **Bug Detection**, **Security Auditing**, **Performance Optimization**, and **Code Style**.
+- **🔍 Triple-Linter Validation**: Integrates `Pylint`, `Flake8`, and `Bandit` to provide a baseline of deterministic findings before AI analysis.
+- **🎯 Confidence Scoring**: Every AI finding is assigned a **Confidence Score (0-100%)** based on cross-validation with linter outputs.
+- **🕸️ Architecture Topology**: Real-time interactive visualization of your repository's structure using `code-review-graph`.
+- **🐙 GitHub Native**: Clone and analyze public repositories by simply pasting their GitHub URL.
+- **📺 Live Streaming UI**: A premium Glassmorphism dashboard with a live "Terminal" that streams agent logs and reports via Server-Sent Events (SSE).
+- **📚 Reports Pool**: Centralized management of all historical scans, accessible via a dedicated library interface.
 
-## Architecture
+## 🏗️ Architecture
 
-The system operates in a **4-phase pipeline** during a full scan:
+The system is built on a modular FastAPI backend and a Vanilla JS/CSS frontend:
 
-| Phase | Description | Tool |
-|-------|-------------|------|
-| **1. Graph Build** | Parses the project into nodes and edges using Tree-sitter | `code-review-graph` MCP |
-| **2. Deterministic Review** | Runs `pythonreview` on every `.py` file (AST + Pylint analysis) | `demo_server` MCP |
-| **3. Graph Context** | Fetches architecture overview, hub nodes, bridge nodes | `code-review-graph` MCP |
-| **4. LLM Synthesis** | Produces a unified report from all deterministic data | LLM (Qwen) |
+- **`api.py`**: The central orchestrator. Manages project initialization (git clone), SSE streaming, and the reports database.
+- **`core_scanner.py`**: The AI engine. Implements the LangGraph state machine, executes linters, and pipes JSON streams.
+- **`index.html`**: The premium frontend dashboard. Features multi-tab reporting and interactive graph visualization.
+- **`client.py`**: Legacy CLI tool for deterministic and fast terminal-based scans.
 
-### Components
+### Multi-Agent Pipeline
+1. **Init**: Clones repo or sets local path.
+2. **Linter Step**: Runs Flake8, Bandit, and Pylint concurrently.
+3. **Chunking**: Splits codebases into semantically relevant chunks.
+4. **Specialized Agents**: 
+   - **Bug Agent**: Focuses on logic and syntax.
+   - **Security Agent**: Focuses on vulnerabilities (vetted by Bandit).
+   - **Perf Agent**: Focuses on complexity and memory.
+   - **Style Agent**: Focuses on PEP-8 (vetted by Flake8).
+5. **Aggregator**: Synthesizes a unified report with scoring.
 
-- **`main.py`** - FastMCP server exposing `pythonreview`, `pylintcheck`, `cpplinter` tools.
-- **`client.py`** - Orchestrates the full pipeline: graph build, per-file review, context gathering, LLM synthesis.
-- **`review_core.py`** - Deterministic AST and Pylint analysis engine with severity-weighted scoring.
-
-## Prerequisites
-
-- Python 3.10+
-- A Hugging Face API Key
-
-## Setup
+## 🛠️ Setup
 
 ```bash
-# 1. Clone the repo
+# 1. Clone NeuroGraph
 git clone <repo-url> && cd GenAi_Code_Review
 
-# 2. Create virtual environment
+# 2. Setup Environment
 python -m venv .venv
-.venv\Scripts\activate  # Windows
-
-# 3. Install dependencies
+source .venv/bin/activate  # .venv\Scripts\activate on Windows
 pip install -r requirements.txt
-pip install code-review-graph
+pip install flake8 bandit pylint
 
-# 4. Configure API key
-echo HF_API_KEY=your_key_here > .env
+# 3. Configure API Keys
+# Add your HF_API_KEY to a .env file
+echo HF_API_KEY=your_huggingface_key > .env
 ```
 
-## Usage
+## 🚀 Usage
 
-### Full Project Scan (Recommended)
-
-Scans every Python file in the target directory, builds the knowledge graph, and generates a comprehensive report saved as `CODE_REVIEW_REPORT.md`.
+### Launching the Dashboard (Recommended)
+The dashboard provides the most functional and visual experience.
 
 ```bash
-# Explicit scan mode
-python client.py --scan D:\path\to\your\project
-
-# Passing a directory also triggers full scan
-python client.py D:\path\to\your\project
+# Start the FastAPI server
+python api.py
 ```
+Open **[http://localhost:8000](http://localhost:8000)** in your browser.
 
-### Agentic Project Scan (Deep Dive)
+1. **Step 01**: Enter a GitHub URL or Local Path and click **Proceed**.
+2. **Step 02**: Once the graph is mapped, click **Start Deep Scan**.
+3. **Tabs**: Navigate through the Summary, Bugs, Security, Performance, and Style tabs as they populate live.
 
-Gives control over to an AI agent to freely explore the repository, identify hubs, test for specific bugs, and generate an independent report saved as `AGENTIC_CODE_REVIEW_REPORT.md`.
-
+### CLI Usage (Legacy)
 ```bash
-python client.py --agentic D:\path\to\your\project
+# Fast deterministic scan
+python client.py --scan D:\Path\To\Project
+
+# Deep agentic scan
+python client.py --agentic D:\Path\To\Project
 ```
 
-### Single File Review
+## 📊 Reports Pool
+All deep scans are stored in `./reports_pool/` as structured JSON files. You can access them anytime via the **Report Pool** button in the dashboard to reload historical findings without re-running the scan.
 
-Interactive agent-driven review of one file.
-
-```bash
-python client.py D:\path\to\your\project\main.py
-```
-
-### Interactive Mode
-
-```bash
-python client.py
-# Prompts: "Enter the file or directory path to review:"
-```
-
-## Output
-
-The full scan produces:
-- **Terminal output** with per-file scores and a progress indicator.
-- **`CODE_REVIEW_REPORT.md`** saved in the project root containing:
-  - Executive Summary with overall quality score
-  - Critical Security Vulnerabilities
-  - Performance & Algorithmic Concerns
-  - Architectural Observations (from the knowledge graph)
-  - Top Recommendations
-  - File-Level Scorecard
-
-## Scoring
-
-Scores are computed **deterministically** using severity weights:
-
-| Severity | Weight |
-|----------|--------|
-| Critical | 35 |
-| High | 20 |
-| Medium | 10 |
-| Low | 4 |
-
-Category scores (Security, Performance, Quality, Style) are weighted into an overall score:
-- Security: 35%
-- Quality: 30%
-- Performance: 20%
-- Style: 15%
+## ⚖️ Scoring Weights
+Overall Quality Score is calculated based on:
+- **Security**: 35%
+- **Logic/Bugs**: 30%
+- **Performance**: 20%
+- **Style**: 15%
+---
+Built with ❤️ by Antigravity AI

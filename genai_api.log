@@ -1,0 +1,295 @@
+2026-05-02 22:27:40,600 INFO __main__: Returning graph visualization at D:\Genai\GenAi_Code_Review\.code-review-graph\graph.html
+2026-05-02 22:27:41,599 INFO __main__: Serving report from D:\Genai\GenAi_Code_Review\AGENTIC_CODE_REVIEW_REPORT.md
+2026-05-02 22:27:52,105 INFO __main__: Returning graph visualization at D:\Genai\GenAi_Code_Review\.code-review-graph\graph.html
+2026-05-02 22:27:52,377 INFO __main__: Returning graph visualization at D:\Genai\GenAi_Code_Review\.code-review-graph\graph.html
+2026-05-02 22:28:03,504 INFO __main__: Returning graph visualization at D:\Genai\GenAi_Code_Review\.code-review-graph\graph.html
+2026-05-02 22:28:15,545 INFO __main__: Serving report from D:\Genai\GenAi_Code_Review\AGENTIC_CODE_REVIEW_REPORT.md
+2026-05-02 22:28:17,900 INFO __main__: Serving report from D:\Genai\GenAi_Code_Review\AGENTIC_CODE_REVIEW_REPORT.md
+2026-05-02 22:28:20,606 INFO __main__: Serving report from D:\Genai\GenAi_Code_Review\AGENTIC_CODE_REVIEW_REPORT.md
+2026-05-02 22:28:20,886 INFO __main__: Serving report from D:\Genai\GenAi_Code_Review\AGENTIC_CODE_REVIEW_REPORT.md
+2026-05-02 22:28:21,125 INFO __main__: Serving report from D:\Genai\GenAi_Code_Review\AGENTIC_CODE_REVIEW_REPORT.md
+2026-05-02 22:28:21,364 INFO __main__: Serving report from D:\Genai\GenAi_Code_Review\AGENTIC_CODE_REVIEW_REPORT.md
+2026-05-02 22:28:21,691 INFO __main__: Serving report from D:\Genai\GenAi_Code_Review\AGENTIC_CODE_REVIEW_REPORT.md
+2026-05-02 22:28:21,975 INFO __main__: Serving report from D:\Genai\GenAi_Code_Review\AGENTIC_CODE_REVIEW_REPORT.md
+2026-05-02 22:28:24,166 INFO __main__: Scan requested: mode=scan target=D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:28:26,823 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:28:34,575 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:28:39,520 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:28:44,471 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:28:49,476 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:28:54,452 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:18,234 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:19,178 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:20,083 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:20,903 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:23,572 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:24,461 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:25,386 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:25,389 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:29:26,219 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:28,476 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:29,292 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:30,101 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:30,918 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:33,430 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:34,245 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:35,061 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:38,394 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:39,549 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:40,425 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:41,329 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:42,153 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:43,611 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:44,451 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:45,451 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:46,385 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:48,526 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:49,387 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:50,267 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:51,128 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:53,531 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:54,430 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:55,233 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:56,111 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:58,558 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:29:59,427 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:00,275 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:01,070 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:03,523 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:04,371 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:05,202 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:06,080 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:08,591 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:09,484 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:10,369 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:11,228 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:13,545 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:14,402 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:15,403 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:15,915 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:16,395 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:18,586 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:19,436 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:20,418 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:21,423 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:23,313 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:24,195 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:25,202 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:26,249 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:27,175 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:40,551 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:41,425 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:42,276 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:43,171 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:44,038 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:44,991 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:45,912 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:46,935 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:47,918 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:48,896 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:49,973 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:50,939 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:51,929 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:52,969 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:53,939 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:55,012 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:56,082 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:57,069 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:58,105 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:30:59,087 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:00,063 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:01,115 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:02,112 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:03,161 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:04,185 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:05,262 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:08,585 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:09,606 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:10,624 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:12,458 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:12,987 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:14,589 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:15,638 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:16,569 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:17,651 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:18,587 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:19,038 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:19,970 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:20,820 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:21,809 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:22,743 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:23,681 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:24,178 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:25,162 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:26,079 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:26,995 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:27,997 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:29,007 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:29,457 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:29,917 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:30,858 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:31,799 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:32,862 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:33,871 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:34,862 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:35,788 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:36,731 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:37,604 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:38,542 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:39,458 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:40,412 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:41,315 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:42,182 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:43,084 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:44,001 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:44,892 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:45,799 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:46,679 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:47,677 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:48,552 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:49,517 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:50,450 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:51,405 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:52,334 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:53,248 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:54,245 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:54,752 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:55,732 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:31:56,249 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:05,739 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:06,292 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:06,767 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:07,295 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:09,429 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:09,862 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:10,857 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:11,797 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:12,264 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:13,208 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:13,667 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:14,588 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:15,024 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:15,474 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:16,486 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:17,408 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:17,857 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:18,330 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:18,820 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:19,273 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:19,707 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:20,173 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:21,089 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:22,016 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:22,478 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:22,958 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:23,959 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:24,906 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:25,364 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:26,318 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:27,253 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:28,163 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:29,072 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:32:29,958 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:33:11,330 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:33:12,431 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:33:41,511 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:33:42,852 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:33:43,837 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:33:45,562 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:33:48,730 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:33:50,724 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:33:53,716 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:33:55,720 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:33:58,765 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:34:00,684 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:34:03,663 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:34:04,234 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:34:04,800 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:34:05,864 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:34:10,657 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:34:15,982 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:34:20,724 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:34:35,609 INFO __main__: Returning graph visualization at D:\Genai\GenAi_Code_Review\.code-review-graph\graph.html
+2026-05-02 22:34:36,428 INFO __main__: Returning graph visualization at D:\Genai\GenAi_Code_Review\.code-review-graph\graph.html
+2026-05-02 22:35:14,748 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:35:15,248 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:35:33,416 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:35:34,999 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:35:35,574 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:35:36,089 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:35:36,606 WARNING __main__: Graph visualization not found in D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:36:02,864 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:36:25,040 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:36:28,894 INFO __main__: Scan requested: mode=scan target=D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:37:03,490 INFO __main__: Serving report from D:\Genai\GenAi_Code_Review\AGENTIC_CODE_REVIEW_REPORT.md
+2026-05-02 22:37:16,144 INFO __main__: Checking for graph at: D:\Genai\GenAi_Code_Review\.code-review-graph\graph.html
+2026-05-02 22:37:16,144 INFO __main__: Returning graph visualization at D:\Genai\GenAi_Code_Review\.code-review-graph\graph.html
+2026-05-02 22:37:27,698 INFO __main__: Checking for graph at: D:\enigma\india-law-ai-rag\backend\app\.code-review-graph\graph.html
+2026-05-02 22:37:27,699 INFO __main__: Returning graph visualization at D:\enigma\india-law-ai-rag\backend\app\.code-review-graph\graph.html
+2026-05-02 22:37:28,261 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:37:28,264 INFO __main__: Checking for graph at: D:\enigma\india-law-ai-rag\backend\app\.code-review-graph\graph.html
+2026-05-02 22:37:28,264 INFO __main__: Returning graph visualization at D:\enigma\india-law-ai-rag\backend\app\.code-review-graph\graph.html
+2026-05-02 22:37:49,731 INFO __main__: Scan requested: mode=agentic target=D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:37:55,128 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:39:34,803 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:39:36,925 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:39:49,992 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:39:50,480 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:40:02,786 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:40:03,680 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:05,853 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:06,333 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:06,781 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:07,321 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:07,814 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:08,478 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:08,985 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:09,541 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:10,015 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:10,522 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:11,062 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:11,535 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:58,693 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:59,179 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:59,375 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:41:59,557 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:42:43,811 INFO __main__: Scan requested: mode=scan target=D:\enigma\india-law-ai-rag\backend\app
+2026-05-02 22:42:52,103 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:42:55,916 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:42:56,764 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:42:56,976 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:42:57,228 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:42:57,456 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:42:59,353 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:43:38,908 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:43:39,693 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:43:39,882 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:43:40,121 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:44:19,112 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:44:19,691 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:44:19,916 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:44:25,261 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:44:25,446 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:44:25,664 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 22:44:25,892 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 23:39:45,067 INFO __main__: Checking for graph at: D:\enigma\india-law-ai-rag\backend\app\.code-review-graph\graph.html
+2026-05-02 23:39:45,068 INFO __main__: Returning graph visualization at D:\enigma\india-law-ai-rag\backend\app\.code-review-graph\graph.html
+2026-05-02 23:39:45,132 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 23:39:45,139 INFO __main__: Checking for graph at: D:\enigma\india-law-ai-rag\backend\app\.code-review-graph\graph.html
+2026-05-02 23:39:45,140 INFO __main__: Returning graph visualization at D:\enigma\india-law-ai-rag\backend\app\.code-review-graph\graph.html
+2026-05-02 23:58:57,428 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 23:59:01,917 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 23:59:02,528 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 23:59:02,751 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 23:59:02,934 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 23:59:03,172 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\app\CODE_REVIEW_REPORT.md
+2026-05-02 23:59:17,466 INFO __main__: Checking for graph at: D:\enigma\india-law-ai-rag\backend\.code-review-graph\graph.html
+2026-05-02 23:59:17,467 INFO __main__: Returning graph visualization at D:\enigma\india-law-ai-rag\backend\.code-review-graph\graph.html
+2026-05-02 23:59:17,544 INFO __main__: Checking for graph at: D:\enigma\india-law-ai-rag\backend\.code-review-graph\graph.html
+2026-05-02 23:59:17,544 INFO __main__: Returning graph visualization at D:\enigma\india-law-ai-rag\backend\.code-review-graph\graph.html
+2026-05-02 23:59:30,935 INFO __main__: Scan requested: mode=scan target=D:\enigma\india-law-ai-rag\backend
+2026-05-03 00:03:22,567 INFO __main__: Checking for graph at: D:\enigma\india-law-ai-rag\backend\.code-review-graph\graph.html
+2026-05-03 00:03:22,567 INFO __main__: Returning graph visualization at D:\enigma\india-law-ai-rag\backend\.code-review-graph\graph.html
+2026-05-03 00:03:22,637 INFO __main__: Serving fallback report from D:\enigma\india-law-ai-rag\backend\CODE_REVIEW_REPORT.md
+2026-05-03 00:03:22,714 INFO __main__: Checking for graph at: D:\enigma\india-law-ai-rag\backend\.code-review-graph\graph.html
+2026-05-03 00:03:22,715 INFO __main__: Returning graph visualization at D:\enigma\india-law-ai-rag\backend\.code-review-graph\graph.html

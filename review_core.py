@@ -13,6 +13,10 @@ from io import StringIO
 from typing import Any
 
 from pylint.lint import Run
+from logging_config import setup_logging, get_logger
+
+setup_logging()
+logger = get_logger(__name__)
 
 
 SEVERITY_WEIGHTS = {
@@ -129,11 +133,15 @@ class MetricsVisitor(ast.NodeVisitor):
         return 1 + sum(isinstance(child, complexity_nodes) for child in ast.walk(node))
 
 
-def analyze_python_code(code: str, file_path: str = "submitted.py") -> dict[str, Any]:
+def analyze_python_code(
+    code: str,
+    file_path: str = "submitted.py",
+    project_root: str | None = None,
+) -> dict[str, Any]:
     """Return a deterministic structured review payload for Python source code."""
 
     normalized_code = textwrap.dedent(code).strip("\n") + "\n"
-    findings = _run_pylint(normalized_code)
+    findings = _run_pylint(normalized_code, project_root)
     ast_findings, metrics = _analyze_ast(normalized_code)
     findings.extend(ast_findings)
 
@@ -158,10 +166,18 @@ def analyze_python_code(code: str, file_path: str = "submitted.py") -> dict[str,
     return payload
 
 
-def analyze_python_code_json(code: str, file_path: str = "submitted.py") -> str:
+def analyze_python_code_json(
+    code: str,
+    file_path: str = "submitted.py",
+    project_root: str | None = None,
+) -> str:
     """Return the review payload as stable, pretty JSON."""
 
-    return json.dumps(analyze_python_code(code, file_path), indent=2, sort_keys=True)
+    return json.dumps(
+        analyze_python_code(code, file_path, project_root),
+        indent=2,
+        sort_keys=True,
+    )
 
 
 def format_review_report(payload: dict[str, Any]) -> str:
@@ -207,7 +223,7 @@ def format_review_report(payload: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def _run_pylint(code: str) -> list[Finding]:
+def _run_pylint(code: str, project_root: str | None = None) -> list[Finding]:
     temp_file = ""
     stdout = StringIO()
     stderr = StringIO()
@@ -226,16 +242,20 @@ def _run_pylint(code: str) -> list[Finding]:
 
         sys.stdout = stdout
         sys.stderr = stderr
-        Run(
-            [
-                temp_file,
-                "--score=n",
-                "--output-format=json",
-                "--reports=n",
-            ],
-            exit=False,
-        )
+        pylint_args = [
+            temp_file,
+            "--score=n",
+            "--output-format=json",
+            "--reports=n",
+        ]
+        if project_root:
+            normalized_root = os.path.abspath(project_root)
+            pylint_args.append(
+                "--init-hook=import sys; sys.path.insert(0, %r)" % normalized_root
+            )
+        Run(pylint_args, exit=False)
     except Exception as exc:
+        logger.exception("Pylint run failed")
         return [
             Finding(
                 line=1,
