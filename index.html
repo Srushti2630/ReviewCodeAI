@@ -56,11 +56,28 @@
             font-weight: 800;
             letter-spacing: -0.5px;
             background: linear-gradient(135deg, var(--primary), var(--accent));
+            background-clip: text;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             display: flex;
             align-items: center;
             gap: 12px;
+        }
+        .top-actions { display: flex; gap: 8px; align-items: center; }
+        .focus-chip {
+            width: auto;
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-dim);
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .focus-chip.active {
+            color: white;
+            border-color: var(--primary);
+            background: rgba(88, 166, 255, 0.15);
         }
 
         main {
@@ -72,10 +89,27 @@
             min-height: 0;
         }
 
-        .config-panel { display: flex; flex-direction: column; gap: 1rem; }
+        .config-panel { display: flex; flex-direction: column; gap: 1rem; min-height: 0; }
+        .dashboard-panel.hidden-panel { display: none !important; }
+        main.two-panels { grid-template-columns: 350px 1fr; }
+        main.one-panel { grid-template-columns: 1fr; }
         
         .step-card { padding: 1.2rem; display: flex; flex-direction: column; gap: 0.8rem; }
         .step-card.disabled { opacity: 0.4; filter: grayscale(1); pointer-events: none; }
+        .step-card.collapsed { padding: 0.75rem 1rem; gap: 0; }
+        .step-card.collapsed .step-body { display: none; }
+        .step-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .icon-btn {
+            width: auto;
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-dim);
+            font-size: 0.72rem;
+            cursor: pointer;
+        }
+        .icon-btn:hover { border-color: var(--primary); color: white; }
         
         .step-number { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--primary); letter-spacing: 1px; }
         h3 { margin: 0; font-size: 1.1rem; font-weight: 700; }
@@ -149,6 +183,35 @@
             border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; display: none;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
+
+        .split-layout { display: grid; grid-template-columns: 260px 1fr; height: 100%; min-height: 0; }
+        .file-tree { border-right: 1px solid var(--border); overflow-y: auto; padding: 10px; }
+        .tree-item { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text-dim); padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+        .tree-item:hover { background: rgba(88,166,255,0.1); color: var(--text); }
+        .tree-item.active { background: rgba(88,166,255,0.2); color: white; border: 1px solid rgba(88,166,255,0.4); }
+        .tree-dir { color: #e3b341; font-weight: 600; cursor: default; }
+        .editor-pane { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; }
+        .editor-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 0.78rem; color: var(--text-dim); }
+        .editor-body { overflow: auto; background: #0d1117; padding: 8px 0; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.5; }
+        .code-line { display: grid; grid-template-columns: 58px 1fr; gap: 10px; padding: 0 12px; white-space: pre; }
+        .line-no { color: #6e7681; text-align: right; user-select: none; }
+        .line-code { color: #c9d1d9; }
+        .line-highlight-low { background: rgba(63,185,80,0.12); border-left: 3px solid #3fb950; }
+        .line-highlight-medium { background: rgba(210,153,34,0.14); border-left: 3px solid #d29922; }
+        .line-highlight-high { background: rgba(248,81,73,0.14); border-left: 3px solid #f85149; }
+        .line-highlight-critical { background: rgba(248,81,73,0.22); border-left: 3px solid #ff5f56; }
+        .issues-panel { border-top: 1px solid var(--border); max-height: 210px; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+        .issue-card { border: 1px solid var(--border); border-radius: 8px; padding: 8px; background: rgba(22,27,34,0.7); cursor: pointer; }
+        .issue-card:hover { border-color: var(--primary); }
+        .issue-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 4px; }
+        .badge { font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.4px; }
+        .badge-critical, .badge-high { background: rgba(248,81,73,0.25); color: #ff7b72; }
+        .badge-medium { background: rgba(210,153,34,0.25); color: #e3b341; }
+        .badge-low { background: rgba(63,185,80,0.25); color: #56d364; }
+        .muted { color: var(--text-dim); font-size: 0.72rem; }
+        .small-tabs { display: flex; gap: 8px; }
+        .small-tab { width: auto; padding: 4px 8px; font-size: 0.72rem; }
+        .panel-controls { display: flex; align-items: center; gap: 8px; }
     </style>
 </head>
 <body>
@@ -158,60 +221,92 @@
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
         NEUROGRAPH AI
     </div>
-    <div style="display: flex; gap: 15px;">
+    <div class="top-actions">
+        <button class="focus-chip active" id="chip-config" onclick="toggleMainPanel('panel-config', 'chip-config')">Config</button>
+        <button class="focus-chip active" id="chip-report" onclick="toggleMainPanel('panel-report', 'chip-report')">Report</button>
+        <button class="focus-chip active" id="chip-workspace" onclick="toggleMainPanel('panel-workspace', 'chip-workspace')">Workspace</button>
         <button class="btn-outline" style="width: auto; padding: 6px 15px;" onclick="openPool()">📚 Report Pool</button>
     </div>
 </header>
 
-<main>
-    <div class="config-panel">
+<main id="main-layout">
+    <div class="config-panel dashboard-panel" id="panel-config">
         <div class="step-card glass" id="step-1">
-            <span class="step-number">Step 01</span>
-            <h3>Initialize Target</h3>
-            <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: -5px;">Enter a local path OR a GitHub URL.</p>
-            <input type="text" id="target-dir" placeholder="e.g. https://github.com/user/repo">
-            <button class="btn-primary" id="proceed-btn" onclick="onProceed()">
-                <div class="spinner" id="proceed-spinner"></div>
-                Initialize & Map Graph
-            </button>
+            <div class="step-header">
+                <div>
+                    <span class="step-number">Step 01</span>
+                    <h3>Initialize Target</h3>
+                </div>
+                <button class="icon-btn" onclick="toggleCard('step-1', this)">Collapse</button>
+            </div>
+            <div class="step-body">
+                <p style="font-size: 0.8rem; color: var(--text-dim); margin-top: -5px;">Enter a local path OR a GitHub URL.</p>
+                <input type="text" id="target-dir" placeholder="e.g. https://github.com/user/repo">
+                <button class="btn-primary" id="proceed-btn" onclick="onProceed()">
+                    <div class="spinner" id="proceed-spinner"></div>
+                    Initialize & Map Graph
+                </button>
+            </div>
         </div>
 
         <div class="step-card glass" id="api-config">
-            <span class="step-number">Configuration</span>
-            <h3>AI Provider</h3>
-            <div style="display: flex; gap: 10px; margin-top: 5px;">
-                <select id="llm-provider" style="flex: 1; background: #0d1117; border: 1px solid var(--border); border-radius: 8px; color: white; padding: 5px; outline: none;">
-                    <option value="huggingface">Hugging Face (Qwen)</option>
-                    <option value="gemini">Google Gemini</option>
-                </select>
+            <div class="step-header">
+                <div>
+                    <span class="step-number">Configuration</span>
+                    <h3>AI Provider</h3>
+                </div>
+                <button class="icon-btn" onclick="toggleCard('api-config', this)">Collapse</button>
             </div>
-            <input type="password" id="api-key" placeholder="Enter API Key (Optional if set in .env)" style="width: 100%; background: #0d1117; border: 1px solid var(--border); padding: 10px; border-radius: 8px; color: white; font-size: 0.8rem; margin-top: 5px; outline: none;">
-            <p style="font-size: 0.7rem; color: var(--text-dim); margin: 0;">Provide your own key for higher rate limits.</p>
+            <div class="step-body">
+                <div style="display: flex; gap: 10px; margin-top: 5px;">
+                    <select id="llm-provider" style="flex: 1; background: #0d1117; border: 1px solid var(--border); border-radius: 8px; color: white; padding: 5px; outline: none;">
+                        <option value="huggingface">Hugging Face (Qwen)</option>
+                        <option value="gemini">Google Gemini</option>
+                    </select>
+                </div>
+                <input type="password" id="api-key" placeholder="Enter API Key (Optional if set in .env)" style="width: 100%; background: #0d1117; border: 1px solid var(--border); padding: 10px; border-radius: 8px; color: white; font-size: 0.8rem; margin-top: 5px; outline: none;">
+                <p style="font-size: 0.7rem; color: var(--text-dim); margin: 0;">Provide your own key for higher rate limits.</p>
+            </div>
         </div>
 
         <div class="step-card glass disabled" id="step-2">
-            <span class="step-number">Step 02</span>
-            <h3>Agentic Scanning</h3>
-            <button class="btn-accent" onclick="runAgenticScan()">🧠 Start Deep Scan</button>
+            <div class="step-header">
+                <div>
+                    <span class="step-number">Step 02</span>
+                    <h3>Agentic Scanning</h3>
+                </div>
+                <button class="icon-btn" onclick="toggleCard('step-2', this)">Collapse</button>
+            </div>
+            <div class="step-body">
+                <button class="btn-accent" onclick="runAgenticScan()">🧠 Start Deep Scan</button>
+            </div>
         </div>
 
-        <div class="step-card glass" style="flex: 1; min-height: 100px; padding: 1rem; display: flex; flex-direction: column;">
-            <span class="step-number">Live Terminal</span>
-            <div id="console-logs" style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-dim); overflow-y: auto; flex: 1; margin-top: 10px; display: flex; flex-direction: column; gap: 4px;">
-                <div>> Waiting for initialization...</div>
+        <div class="step-card glass" id="console-card" style="flex: 1; min-height: 100px; padding: 1rem; display: flex; flex-direction: column;">
+            <div class="step-header">
+                <span class="step-number">Live Terminal</span>
+                <button class="icon-btn" onclick="toggleCard('console-card', this)">Collapse</button>
+            </div>
+            <div class="step-body" style="display: flex; flex-direction: column; min-height: 0; flex: 1;">
+                <div id="console-logs" style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-dim); overflow-y: auto; flex: 1; margin-top: 10px; display: flex; flex-direction: column; gap: 4px;">
+                    <div>> Waiting for initialization...</div>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="viewport glass">
+    <div class="viewport glass dashboard-panel" id="panel-report">
         <div class="viewport-header">
             <span>📝 MULTI-AGENT REPORT</span>
-            <div class="tabs" id="report-tabs">
-                <button class="tab active" onclick="switchTab('tab-Summary')">Summary</button>
-                <button class="tab" onclick="switchTab('tab-Bug-Report')">Bugs</button>
-                <button class="tab" onclick="switchTab('tab-Performance')">Performance</button>
-                <button class="tab" onclick="switchTab('tab-Security')">Security</button>
-                <button class="tab" onclick="switchTab('tab-Style')">Style</button>
+            <div class="panel-controls">
+                <div class="tabs" id="report-tabs">
+                    <button class="tab active" onclick="switchTab('tab-Summary')">Summary</button>
+                    <button class="tab" onclick="switchTab('tab-Bug-Report')">Bugs</button>
+                    <button class="tab" onclick="switchTab('tab-Performance')">Performance</button>
+                    <button class="tab" onclick="switchTab('tab-Security')">Security</button>
+                    <button class="tab" onclick="switchTab('tab-Style')">Style</button>
+                </div>
+                <button class="icon-btn" onclick="toggleMainPanel('panel-report', 'chip-report')">Hide</button>
             </div>
         </div>
         <div class="viewport-content" id="report-container">
@@ -225,13 +320,41 @@
         </div>
     </div>
 
-    <div class="viewport glass">
+    <div class="viewport glass dashboard-panel" id="panel-workspace">
         <div class="viewport-header">
-            <span>🕸️ ARCHITECTURE TOPOLOGY</span>
-            <button class="btn-outline" onclick="refreshGraph()" style="width: auto; padding: 4px 8px; font-size: 0.7rem;">Sync Map</button>
+            <span>🧭 REVIEW WORKSPACE</span>
+            <div class="panel-controls">
+                <div class="small-tabs">
+                    <button class="btn-outline small-tab" id="workspace-tab-editor" onclick="switchWorkspace('editor')">Code Review</button>
+                    <button class="btn-outline small-tab" id="workspace-tab-graph" onclick="switchWorkspace('graph')">Graph</button>
+                </div>
+                <button class="icon-btn" onclick="toggleMainPanel('panel-workspace', 'chip-workspace')">Hide</button>
+            </div>
         </div>
-        <div class="viewport-content" style="padding: 0;">
-            <iframe id="graph-frame" src="about:blank"></iframe>
+        <div class="viewport-content" id="workspace-editor" style="padding: 0;">
+            <div class="split-layout">
+                <div class="file-tree" id="file-tree">
+                    <div class="muted">Initialize a project to load files.</div>
+                </div>
+                <div class="editor-pane">
+                    <div class="editor-toolbar">
+                        <span id="editor-file-label">No file selected</span>
+                        <span id="editor-issue-count">0 findings</span>
+                    </div>
+                    <div class="editor-body" id="editor-body">
+                        <div class="muted" style="padding: 12px;">Run a scan and select a file to inspect highlighted findings.</div>
+                    </div>
+                    <div class="issues-panel" id="issues-panel">
+                        <div class="muted">No findings loaded.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="viewport-content" id="workspace-graph" style="padding: 0; display: none;">
+            <div style="height: 100%; position: relative;">
+                <iframe id="graph-frame" src="about:blank"></iframe>
+                <button class="btn-outline" onclick="refreshGraph()" style="position: absolute; top: 10px; right: 10px; width: auto; padding: 4px 8px; font-size: 0.7rem;">Sync Map</button>
+            </div>
         </div>
     </div>
 </main>
@@ -250,6 +373,11 @@
 
 <script>
     const API_BASE = window.location.origin;
+    let currentReportId = null;
+    let findingsByFile = {};
+    let allFindings = [];
+    let selectedFile = null;
+    let projectTree = [];
 
     function addLog(msg) {
         const consoleEl = document.getElementById("console-logs");
@@ -259,13 +387,246 @@
         consoleEl.scrollTop = consoleEl.scrollHeight;
     }
 
-    function switchTab(tabId) {
+    function markdownToHtml(text) {
+        if (window.marked && typeof window.marked.parse === "function") {
+            return window.marked.parse(text || "");
+        }
+        // Fallback when CDN scripts are blocked by browser tracking prevention.
+        const escaped = escapeHtml(text || "");
+        return `<pre style="white-space: pre-wrap; margin: 0;">${escaped}</pre>`;
+    }
+
+    function refreshLayoutColumns() {
+        const main = document.getElementById('main-layout');
+        const visiblePanels = Array.from(document.querySelectorAll('.dashboard-panel'))
+            .filter(el => !el.classList.contains('hidden-panel')).length;
+        main.classList.remove('one-panel', 'two-panels');
+        if (visiblePanels <= 1) {
+            main.classList.add('one-panel');
+        } else if (visiblePanels === 2) {
+            main.classList.add('two-panels');
+        }
+    }
+
+    function toggleMainPanel(panelId, chipId) {
+        const panel = document.getElementById(panelId);
+        const chip = document.getElementById(chipId);
+        if (!panel || !chip) return;
+
+        const currentlyHidden = panel.classList.contains('hidden-panel');
+        if (!currentlyHidden) {
+            const visibleCount = Array.from(document.querySelectorAll('.dashboard-panel'))
+                .filter(el => !el.classList.contains('hidden-panel')).length;
+            if (visibleCount <= 1) return;
+        }
+
+        panel.classList.toggle('hidden-panel');
+        chip.classList.toggle('active');
+        refreshLayoutColumns();
+    }
+
+    function toggleCard(cardId, trigger) {
+        const card = document.getElementById(cardId);
+        if (!card) return;
+        card.classList.toggle('collapsed');
+        if (trigger) {
+            trigger.textContent = card.classList.contains('collapsed') ? 'Expand' : 'Collapse';
+        }
+    }
+
+    function switchTab(tabId, trigger) {
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        
-        event.target.classList.add('active');
+
+        const matchingTab = trigger || Array.from(document.querySelectorAll('.tab'))
+            .find(t => t.getAttribute('onclick')?.includes(`'${tabId}'`));
+        if (matchingTab) matchingTab.classList.add('active');
         const content = document.getElementById(tabId);
         if(content) content.classList.add('active');
+    }
+
+    function switchWorkspace(mode) {
+        const editor = document.getElementById('workspace-editor');
+        const graph = document.getElementById('workspace-graph');
+        const editorBtn = document.getElementById('workspace-tab-editor');
+        const graphBtn = document.getElementById('workspace-tab-graph');
+        if (mode === 'graph') {
+            editor.style.display = 'none';
+            graph.style.display = 'block';
+            editorBtn.style.borderColor = 'var(--border)';
+            graphBtn.style.borderColor = 'var(--primary)';
+            refreshGraph();
+            return;
+        }
+        graph.style.display = 'none';
+        editor.style.display = 'block';
+        graphBtn.style.borderColor = 'var(--border)';
+        editorBtn.style.borderColor = 'var(--primary)';
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;');
+    }
+
+    function normalizeFindings(findings) {
+        if (!Array.isArray(findings)) return [];
+        return findings
+            .filter(f => f && f.file)
+            .map(f => ({
+                file: String(f.file),
+                line: Number(f.line) > 0 ? Number(f.line) : 1,
+                category: f.category || 'quality',
+                severity: (f.severity || 'low').toLowerCase(),
+                source: f.source || 'review',
+                code: f.code || '',
+                message: f.message || 'Issue identified',
+                recommendation: f.recommendation || 'Review and apply a code fix.',
+                confidence: typeof f.confidence === 'number' ? f.confidence : null,
+            }));
+    }
+
+    function buildFindingsIndex(findings) {
+        const byFile = {};
+        findings.forEach(f => {
+            if (!byFile[f.file]) byFile[f.file] = [];
+            byFile[f.file].push(f);
+        });
+        for (const file of Object.keys(byFile)) {
+            byFile[file].sort((a, b) => a.line - b.line);
+        }
+        return byFile;
+    }
+
+    async function fetchProjectFiles() {
+        try {
+            const res = await fetch(`${API_BASE}/api/files`);
+            const data = await res.json();
+            projectTree = data.files || [];
+            renderFileTree();
+        } catch {
+            document.getElementById('file-tree').innerHTML = '<div class="muted">Failed to load project files.</div>';
+        }
+    }
+
+    function flattenFiles(nodes, depth = 0, out = []) {
+        nodes.forEach(node => {
+            if (node.type === 'directory') {
+                out.push({ type: 'directory', name: node.name, depth });
+                flattenFiles(node.children || [], depth + 1, out);
+            } else {
+                out.push({ type: 'file', name: node.name, path: node.path, depth });
+            }
+        });
+        return out;
+    }
+
+    function renderFileTree() {
+        const treeEl = document.getElementById('file-tree');
+        const flat = flattenFiles(projectTree || []);
+        if (!flat.length) {
+            treeEl.innerHTML = '<div class="muted">No files found.</div>';
+            return;
+        }
+        treeEl.innerHTML = flat.map(item => {
+            const pad = item.depth * 12;
+            if (item.type === 'directory') {
+                return `<div class="tree-item tree-dir" style="padding-left:${pad + 8}px;">📁 ${escapeHtml(item.name)}</div>`;
+            }
+            const count = (findingsByFile[item.path] || []).length;
+            const active = selectedFile === item.path ? 'active' : '';
+            return `<div class="tree-item ${active}" data-file-path="${escapeHtml(item.path)}" style="padding-left:${pad + 8}px;">📄 ${escapeHtml(item.name)} ${count ? `(<span style="color:#ff7b72">${count}</span>)` : ''}</div>`;
+        }).join('');
+        treeEl.querySelectorAll('[data-file-path]').forEach(el => {
+            el.addEventListener('click', () => selectFile(el.getAttribute('data-file-path')));
+        });
+    }
+
+    async function selectFile(filePath, scrollLine = null) {
+        selectedFile = filePath;
+        renderFileTree();
+        document.getElementById('editor-file-label').textContent = filePath;
+        const fileFindings = findingsByFile[filePath] || [];
+        document.getElementById('editor-issue-count').textContent = `${fileFindings.length} findings`;
+        try {
+            const res = await fetch(`${API_BASE}/api/file/content?path=${encodeURIComponent(filePath)}`);
+            const data = await res.json();
+            const lines = String(data.content || '').split('\n');
+            const lineToMaxSeverity = {};
+            const severityRank = { low: 1, medium: 2, high: 3, critical: 4 };
+            fileFindings.forEach(f => {
+                const prev = lineToMaxSeverity[f.line];
+                if (!prev || severityRank[f.severity] > severityRank[prev]) {
+                    lineToMaxSeverity[f.line] = f.severity;
+                }
+            });
+            const body = document.getElementById('editor-body');
+            body.innerHTML = lines.map((line, idx) => {
+                const no = idx + 1;
+                const sev = lineToMaxSeverity[no];
+                const klass = sev ? `line-highlight-${sev}` : '';
+                return `<div class="code-line ${klass}" id="code-line-${no}">
+                    <div class="line-no">${no}</div>
+                    <div class="line-code">${escapeHtml(line) || ' '}</div>
+                </div>`;
+            }).join('');
+            renderIssuesPanel(fileFindings);
+            if (scrollLine && document.getElementById(`code-line-${scrollLine}`)) {
+                document.getElementById(`code-line-${scrollLine}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        } catch {
+            document.getElementById('editor-body').innerHTML = '<div class="muted" style="padding: 12px;">Failed to load file content.</div>';
+            renderIssuesPanel([]);
+        }
+    }
+
+    function renderIssuesPanel(fileFindings) {
+        const panel = document.getElementById('issues-panel');
+        if (!fileFindings.length) {
+            panel.innerHTML = '<div class="muted">No findings in this file.</div>';
+            return;
+        }
+        panel.innerHTML = fileFindings.map((f, idx) => `
+            <div class="issue-card" data-issue-idx="${idx}">
+                <div class="issue-top">
+                    <span class="badge badge-${f.severity}">${escapeHtml(f.severity)}</span>
+                    <span class="muted">${escapeHtml(f.category)} • line ${f.line}${f.confidence !== null ? ` • conf ${Math.round(f.confidence * 100)}%` : ''}</span>
+                </div>
+                <div style="font-size:0.78rem; color:white;">${escapeHtml(f.message)}</div>
+                <div class="muted" style="margin-top:4px;">Suggestion: ${escapeHtml(f.recommendation)}</div>
+            </div>
+        `).join('');
+        panel.querySelectorAll('.issue-card').forEach((el, idx) => {
+            el.addEventListener('click', () => {
+                const line = fileFindings[idx].line;
+                const target = document.getElementById(`code-line-${line}`);
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+        });
+    }
+
+    async function loadWorkspaceForReport(reportData) {
+        allFindings = normalizeFindings(reportData.structured_findings || []);
+        findingsByFile = buildFindingsIndex(allFindings);
+        await fetch(`${API_BASE}/api/init`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ target_dir: reportData.project }),
+        }).catch(() => {});
+        await fetchProjectFiles();
+        const fileWithFindings = Object.keys(findingsByFile)[0];
+        if (fileWithFindings) {
+            await selectFile(fileWithFindings);
+        } else {
+            selectedFile = null;
+            document.getElementById('editor-file-label').textContent = 'No file selected';
+            document.getElementById('editor-issue-count').textContent = '0 findings';
+            document.getElementById('editor-body').innerHTML = '<div class="muted" style="padding: 12px;">No structured findings in this report yet.</div>';
+            renderIssuesPanel([]);
+            renderFileTree();
+        }
     }
 
     async function onProceed() {
@@ -283,6 +644,7 @@
             });
             const initData = await initRes.json();
             addLog(initData.message);
+            await fetchProjectFiles();
 
             addLog("Building Architecture Graph...");
             await fetch(`${API_BASE}/api/graph/build`, { method: "POST" });
@@ -314,6 +676,7 @@
         const savedKey = localStorage.getItem('api_key');
         if (savedProvider) document.getElementById('llm-provider').value = savedProvider;
         if (savedKey) document.getElementById('api-key').value = savedKey;
+        refreshLayoutColumns();
     });
 
     async function runAgenticScan() {
@@ -351,10 +714,12 @@
                             const safeId = "tab-" + data.name.replace(/\s+/g, '-');
                             const container = document.getElementById(safeId);
                             if (container) {
-                                container.innerHTML = marked.parse(data.content);
+                                container.innerHTML = markdownToHtml(data.content);
                             }
                         } else if (data.type === 'complete') {
+                            currentReportId = data.report_id;
                             addLog(`Scan Complete. Report ID: ${data.report_id}`);
+                            await loadReport(data.report_id);
                         }
                     } catch (err) {
                         console.error("JSON parse error on line:", line);
@@ -367,7 +732,17 @@
     }
 
     function refreshGraph() {
-        document.getElementById("graph-frame").src = `${API_BASE}/api/graph?t=${new Date().getTime()}`;
+        const iframe = document.getElementById("graph-frame");
+        const ts = new Date().getTime();
+        fetch(`${API_BASE}/api/graph?t=${ts}`)
+            .then(res => {
+                if (!res.ok) throw new Error(`Graph API failed (${res.status})`);
+                iframe.src = `${API_BASE}/api/graph?t=${ts}`;
+            })
+            .catch(err => {
+                addLog(`Graph unavailable: ${err.message}`);
+                iframe.src = "about:blank";
+            });
     }
 
     async function openPool() {
@@ -394,6 +769,7 @@
     function closePool() { document.getElementById('pool-modal').style.display = 'none'; }
 
     async function loadReport(id) {
+        currentReportId = id;
         closePool();
         addLog(`Loading report from pool: ${id}`);
         try {
@@ -404,11 +780,13 @@
                 const safeId = "tab-" + aspect.replace(/\s+/g, '-');
                 const container = document.getElementById(safeId);
                 if (container) {
-                    container.innerHTML = marked.parse(content || "*No data available for this aspect.*");
+                    container.innerHTML = markdownToHtml(content || "*No data available for this aspect.*");
                 }
             }
             // Switch to summary tab automatically
-            switchTab('tab-Summary');
+            switchTab('tab-Summary', document.querySelector(".tab[onclick*=\"tab-Summary\"]"));
+            await loadWorkspaceForReport(data);
+            switchWorkspace('editor');
             addLog("Report loaded from pool.");
         } catch(e) { addLog("Failed to load report."); }
     }

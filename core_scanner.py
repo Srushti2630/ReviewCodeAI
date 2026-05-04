@@ -12,6 +12,7 @@ from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 from langgraph.graph import StateGraph, START, END
 from blast_radius import get_system_impact_context
+from review_core import analyze_python_code
 
 def discover_python_files(root_dir: str) -> List[str]:
     pattern = os.path.join(root_dir, "**", "*.py")
@@ -56,6 +57,37 @@ def run_linters_on_project(project_root: str) -> str:
         output += f"PYLINT ERROR: {e}\n\n"
         
     return output
+
+
+def _build_structured_findings(project_root: str, py_files: List[str]) -> list[dict]:
+    """Build deterministic line-level findings for UI rendering."""
+    structured: list[dict] = []
+    for abs_path in py_files:
+        try:
+            with open(abs_path, "r", encoding="utf-8", errors="replace") as fh:
+                code = fh.read()
+            if not code.strip():
+                continue
+            rel_path = os.path.relpath(abs_path, project_root)
+            payload = analyze_python_code(code, file_path=rel_path, project_root=project_root)
+            file_findings = payload.get("findings", [])
+            for finding in file_findings:
+                structured.append(
+                    {
+                        "file": rel_path,
+                        "line": int(finding.get("line", 1)),
+                        "category": finding.get("category", "quality"),
+                        "severity": finding.get("severity", "low"),
+                        "source": finding.get("source", "deterministic"),
+                        "code": finding.get("code", ""),
+                        "message": finding.get("message", ""),
+                        "recommendation": finding.get("recommendation", ""),
+                        "confidence": float(finding.get("confidence", 0.0)),
+                    }
+                )
+        except Exception:
+            continue
+    return structured
 
 async def run_agentic_scan(project_root: str, api_key: str, reports_dir: str, provider: str = "huggingface") -> AsyncGenerator[str, None]:
     yield json.dumps({"type": "log", "message": f"Initializing Agentic Scan for {project_root} using {provider}"}) + "\n"
@@ -165,6 +197,9 @@ Style Report:
     py_files = discover_python_files(project_root)
     state["impact_context"] = get_system_impact_context(project_root, py_files)
 
+    yield json.dumps({"type": "log", "message": "Building deterministic file-level findings for editor annotations..."}) + "\n"
+    structured_findings = _build_structured_findings(project_root, py_files)
+
     yield json.dumps({"type": "log", "message": "Loading and chunking codebase..."}) + "\n"
     state.update(load_and_chunk(state))
 
@@ -204,7 +239,8 @@ Style Report:
             "Performance": state.get("performance_report", ""),
             "Security": state.get("security_report", ""),
             "Style": state.get("style_report", "")
-        }
+        },
+        "structured_findings": structured_findings,
     }
     
     report_path = os.path.join(reports_dir, f"{report_id}.json")

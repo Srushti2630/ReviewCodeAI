@@ -11,6 +11,11 @@ import asyncio
 from urllib.parse import urlparse
 import logging
 from core_scanner import run_agentic_scan
+import pathlib
+
+class SaveRequest(BaseModel):
+    file_path: str
+    content: str
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -33,6 +38,23 @@ os.makedirs(PROJECTS_DIR, exist_ok=True)
 
 CURRENT_SCAN_DIR = PROJECT_ROOT
 
+
+def _resolve_scan_dir(target_dir: str) -> str:
+    """Resolve requested scan directory safely.
+
+    - GitHub URLs are handled by /api/init, so stream should use CURRENT_SCAN_DIR.
+    - Non-existent paths fall back to CURRENT_SCAN_DIR to avoid invalid cwd errors.
+    """
+    candidate = (target_dir or ".").strip()
+    if not candidate or candidate == ".":
+        return CURRENT_SCAN_DIR
+    if candidate.startswith("http://") or candidate.startswith("https://"):
+        return CURRENT_SCAN_DIR
+    resolved = os.path.abspath(candidate)
+    if not os.path.isdir(resolved):
+        return CURRENT_SCAN_DIR
+    return resolved
+
 class InitRequest(BaseModel):
     target_dir: str
 
@@ -46,6 +68,12 @@ async def serve_frontend():
     if os.path.exists(index_path):
         return FileResponse(index_path)
     return HTMLResponse("<h1>Dashboard not found</h1>", status_code=404)
+
+
+@app.get("/favicon.ico")
+async def favicon():
+    # Avoid noisy 404s when no favicon is present.
+    return HTMLResponse(status_code=204, content="")
 
 @app.post("/api/init")
 async def init_project(request: InitRequest):
@@ -68,10 +96,7 @@ async def init_project(request: InitRequest):
 
 @app.get("/api/scan/stream")
 async def stream_scan(target_dir: str = ".", api_key: str = None, provider: str = "huggingface"):
-    if target_dir == ".":
-        scan_dir = CURRENT_SCAN_DIR
-    else:
-        scan_dir = os.path.abspath(target_dir)
+    scan_dir = _resolve_scan_dir(target_dir)
         
     final_key = api_key
     if not final_key:
@@ -160,6 +185,8 @@ async def get_graph():
             html_files = [f for f in os.listdir(graph_dir) if f.endswith(".html")]
             if html_files:
                 return FileResponse(os.path.join(graph_dir, html_files[0]))
+        if not os.path.isdir(CURRENT_SCAN_DIR):
+            raise HTTPException(status_code=400, detail=f"Current scan directory is invalid: {CURRENT_SCAN_DIR}")
         python_exe = sys.executable
         proc = subprocess.run([python_exe, "-m", "code_review_graph", "visualize", "--repo", CURRENT_SCAN_DIR], cwd=CURRENT_SCAN_DIR, capture_output=True, text=True)
         if os.path.exists(graph_path):
@@ -169,6 +196,63 @@ async def get_graph():
         return FileResponse(graph_path)
         
     raise HTTPException(status_code=404, detail=f"Graph visualization not found in {CURRENT_SCAN_DIR}")
+
+@app.get("/api/files")
+async def list_project_files():
+    """Returns a nested structure of files and folders in the current project."""
+    if not CURRENT_SCAN_DIR or not os.path.exists(CURRENT_SCAN_DIR):
+        return {"files": []}
+    
+    def get_dir_tree(path):
+        tree = []
+        try:
+            for entry in os.scandir(path):
+                if entry.name.startswith(('.', '__pycache__', 'node_modules', 'venv', '.venv')):
+                    continue
+                if entry.is_dir():
+                    tree.append({
+                        "name": entry.name,
+                        "type": "directory",
+                        "children": get_dir_tree(entry.path)
+                    })
+                else:
+                    tree.append({
+                        "name": entry.name,
+                        "type": "file",
+                        "path": os.path.relpath(entry.path, CURRENT_SCAN_DIR)
+                    })
+        except Exception:
+            pass
+        return sorted(tree, key=lambda x: (x["type"] == "file", x["name"]))
+
+    return {"files": get_dir_tree(CURRENT_SCAN_DIR)}
+
+@app.get("/api/file/content")
+async def get_file_content(path: str):
+    """Returns the content of a specific file."""
+    full_path = os.path.join(CURRENT_SCAN_DIR, path)
+    if not os.path.exists(full_path) or not os.path.isfile(full_path):
+        raise HTTPException(status_code=404, detail="File not found")
+    
+    try:
+        with open(full_path, "r", encoding="utf-8") as f:
+            return {"content": f.read()}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/file/save")
+async def save_file_content(request: SaveRequest):
+    """Saves updated content to a file."""
+    full_path = os.path.join(CURRENT_SCAN_DIR, request.file_path)
+    if not os.path.exists(full_path):
+        raise HTTPException(status_code=404, detail="File not found")
+    
+    try:
+        with open(full_path, "w", encoding="utf-8") as f:
+            f.write(request.content)
+        return {"message": "File saved successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 if __name__ == "__main__":
     import uvicorn
