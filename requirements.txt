@@ -1,0 +1,15 @@
+fastmcp>=2.14.5
+fastapi>=0.129.2
+uvicorn>=0.40.0
+pydantic>=2.12.5
+python-dotenv>=1.2.1
+langchain>=1.2.9
+langchain-community>=0.4.1
+langchain-openai>=1.1.7
+langchain-google-genai>=4.2.2
+langgraph>=1.0.8
+langchain-text-splitters>=1.1.0
+pylint>=4.0.5
+flake8>=7.3.0
+bandit>=1.9.4
+clang>=21.1.7
