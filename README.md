@@ -83,4 +83,3 @@ Overall Quality Score is calculated based on:
 - **Performance**: 20%
 - **Style**: 15%
 ---
-Built with ❤️ by Antigravity AI
